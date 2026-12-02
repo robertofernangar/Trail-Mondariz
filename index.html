@@ -189,7 +189,7 @@
 
 <main>
   <div class="card" id="settingsCard" style="display:none;">
-    <div class="card-title">⚙️ Ajustes de atleta y GitHub Sync</div>
+    <div class="card-title">⚙️ Ajustes de atleta</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
       <label style="font-size:0.85rem;color:var(--muted);">FC Máxima:</label>
       <input type="number" id="inpFcMax" min="130" max="220" placeholder="Ej: 185" style="width:100px;" />
@@ -197,12 +197,6 @@
       <input type="text" id="inpGoalTime" placeholder="5:30" style="width:80px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-size:0.88rem;" />
       <button class="primary done-btn" id="btnSaveSettings" style="padding:8px 14px;">Guardar</button>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:10px;">
-      <input type="text" id="inpGhRepo" placeholder="Repo: usuario/trail-mondariz" style="flex:1;min-width:180px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-size:0.85rem;" />
-      <input type="password" id="inpGhToken" placeholder="GitHub Token (ghp_... / github_pat_...)" style="flex:1;min-width:200px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-size:0.85rem;" />
-      <button class="primary" id="btnSyncNow" style="padding:8px 12px;font-size:0.82rem;">☁️ Sincronizar</button>
-    </div>
-    <div id="syncStatus" style="font-size:0.78rem;color:var(--muted);">☁️ GitHub Sync: sin configurar</div>
     <div class="fc-zones" id="fcZones"></div>
   </div>
 
@@ -288,7 +282,6 @@ async function pullLogsFromGitHub() {
       logs = remoteLogs;
       localStorage.setItem("mondariz_logs_v2", JSON.stringify(logs));
       refresh();
-pullLogsFromGitHub();
       setSyncStatus("✅ Sincronizado desde GitHub", "var(--accent)");
     }
   } catch (err) {
@@ -369,8 +362,6 @@ document.getElementById("btnSettings").addEventListener("click", () => {
   if (!visible) {
     document.getElementById("inpFcMax").value = settings.fcMax || 185;
     document.getElementById("inpGoalTime").value = settings.goalTime || "5:30";
-    document.getElementById("inpGhRepo").value = settings.ghRepo || "";
-    document.getElementById("inpGhToken").value = settings.ghToken || "";
     renderFcZones();
   }
 });
@@ -378,20 +369,10 @@ document.getElementById("btnSettings").addEventListener("click", () => {
 document.getElementById("btnSaveSettings").addEventListener("click", () => {
   settings.fcMax = parseInt(document.getElementById("inpFcMax").value) || 185;
   settings.goalTime = document.getElementById("inpGoalTime").value || "5:30";
-  settings.ghRepo = document.getElementById("inpGhRepo").value.trim();
-  settings.ghToken = document.getElementById("inpGhToken").value.trim();
   saveSettings();
   renderFcZones();
   renderDay();
   renderStats();
-  if (settings.ghRepo && settings.ghToken) pullLogsFromGitHub();
-});
-
-document.getElementById("btnSyncNow").addEventListener("click", () => {
-  settings.ghRepo = document.getElementById("inpGhRepo").value.trim();
-  settings.ghToken = document.getElementById("inpGhToken").value.trim();
-  saveSettings();
-  pushLogsToGitHub();
 });
 
 // ───── PLAN COMPLETO 14 SEMANAS ─────
@@ -491,7 +472,14 @@ const RACE_DATE = new Date(2027, 2, 6); // 6 de marzo 2027
 
 let activeWeek = parseInt(localStorage.getItem("mondariz_activeWeek") || "1");
 let activeDay = 0;
-let logs = JSON.parse(localStorage.getItem("mondariz_logs_v2") || "{}");
+const SEED_LOGS = {
+  1: [
+    { done: true, rpe: "", notes: "Sesión de fuerza completada.", actualKm: "", actualElev: "" },
+    { done: true, rpe: "5", notes: "FC media 130 ppm (135 en subidas, 125-128 en bajadas). Muy buenas sensaciones en Z2.", actualKm: "13", actualElev: "133" }
+  ]
+};
+
+let logs = JSON.parse(localStorage.getItem("mondariz_logs_v2") || "null") || SEED_LOGS;
 
 const cleanField = v => (v === undefined || v === null || v === "undefined") ? "" : v;
 
@@ -531,7 +519,6 @@ function setLog(w, d, data) {
   if (!logs[w]) logs[w] = Array(7).fill(null).map(() => ({}));
   logs[w][d] = data;
   localStorage.setItem("mondariz_logs_v2", JSON.stringify(logs));
-  scheduleGitHubPush();
 }
 
 // ───── COUNTDOWN + FASE ─────
@@ -597,8 +584,7 @@ function renderWeekNav() {
     const hasData = (logs[w] || []).some(l => l && l.done);
     btn.textContent = WEEKS[w]?.label || `Sem ${w}`;
     btn.className = (w === activeWeek ? "active " : "") + (hasData ? "has-data" : "");
-    btn.addEventListener("click", () => { activeWeek = w; activeDay = 0; localStorage.setItem("mondariz_activeWeek", w); refresh();
-pullLogsFromGitHub(); });
+    btn.addEventListener("click", () => { activeWeek = w; activeDay = 0; localStorage.setItem("mondariz_activeWeek", w); refresh(); });
     nav.appendChild(btn);
   }
 }
@@ -815,7 +801,6 @@ function renderHistory() {
       activeDay = 0;
       localStorage.setItem("mondariz_activeWeek", activeWeek);
       refresh();
-pullLogsFromGitHub();
     });
   });
 }
@@ -979,7 +964,6 @@ function refresh() {
 }
 
 refresh();
-pullLogsFromGitHub();
 </script>
 </body>
 </html>
