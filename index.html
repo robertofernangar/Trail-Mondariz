@@ -479,7 +479,14 @@ const SEED_LOGS = {
   ]
 };
 
-let logs = JSON.parse(localStorage.getItem("mondariz_logs_v2") || "null") || SEED_LOGS;
+let logs = JSON.parse(localStorage.getItem("mondariz_logs_v2") || "{}");
+// Aplicar siempre los registros confirmados en SEED_LOGS
+Object.keys(SEED_LOGS).forEach(w => {
+  if (!logs[w]) logs[w] = [];
+  SEED_LOGS[w].forEach((seedItem, d) => {
+    logs[w][d] = seedItem;
+  });
+});
 
 const cleanField = v => (v === undefined || v === null || v === "undefined") ? "" : v;
 
