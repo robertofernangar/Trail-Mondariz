@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Orixes Mondariz — Plan de Entrenamiento</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --blue: #3b82f6;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* HEADER */
+    header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .brand { font-weight: 800; font-size: 1.05rem; }
+    .header-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); }
+    .phase-badge { background: rgba(16,185,129,0.15); color: var(--accent); border: 1px solid rgba(16,185,129,0.35); padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+    .streak-badge { background: rgba(245,158,11,0.15); color: var(--yellow); border: 1px solid rgba(245,158,11,0.35); padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+
+    /* PROGRESS BAR */
+    .week-progress { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+    .prog-day { flex: 1; height: 6px; border-radius: 3px; background: var(--border); transition: background 0.3s; }
+    .prog-day.done { background: var(--accent); }
+    .prog-day.failed { background: var(--red); }
+    .prog-day.today { background: var(--yellow); }
+
+    /* WEEK NAV */
+    .week-nav { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--panel-2); border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .week-nav button { background: var(--bg); color: var(--muted); border: 1px solid var(--border); border-radius: 7px; padding: 5px 10px; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+    .week-nav button.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .week-nav button.has-data { border-color: var(--accent); color: var(--accent); }
+    .week-nav button.active.has-data { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .week-select-label { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+
+    /* DAY TABS */
+    .day-tabs { display: flex; gap: 6px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .day-tab { background: var(--bg); color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; }
+    .day-tab .tab-icon { font-size: 1.1rem; }
+    .day-tab .tab-label { font-size: 0.72rem; }
+    .day-tab.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .day-tab.done { border-color: var(--accent); color: var(--accent); }
+    .day-tab.active.done { background: var(--accent); color: #052e16; }
+    .day-tab .done-mark { font-size: 0.65rem; }
+
+    /* MAIN */
+    main { flex: 1; max-width: 820px; width: 100%; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .card-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 2px; }
+
+    .session-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .session-title { font-size: 1.1rem; font-weight: 800; color: #fff; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { background: rgba(16,185,129,0.15); color: var(--accent); border: 1px solid rgba(16,185,129,0.35); padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+
+    .exec-block { background: var(--bg); border-left: 3px solid var(--accent); border-radius: 6px; padding: 12px; font-size: 0.91rem; line-height: 1.6; white-space: pre-wrap; }
+
+    /* USER LOG */
+    .user-block { background: var(--panel-2); border-left: 3px solid var(--blue); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .user-block .block-title { font-size: 0.75rem; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.04em; }
+    .user-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .user-row label { font-size: 0.82rem; color: var(--muted); }
+    input[type="number"], textarea { background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 8px 10px; font-family: inherit; font-size: 0.88rem; }
+    input[type="number"]:focus, textarea:focus { outline: none; border-color: var(--blue); }
+    input[type="number"] { width: 90px; }
+    textarea { width: 100%; min-height: 60px; resize: vertical; }
+    button.primary { background: var(--bg); color: var(--text); border: 1px solid #64748b; border-radius: 8px; padding: 10px 16px; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+    button.primary:hover { background: var(--panel); border-color: var(--text); }
+    button.primary.done-btn { background: var(--accent); color: #052e16; border: 1px solid var(--accent); }
+    button.primary.done-btn:hover { background: var(--accent-hover); color: #052e16; }
+
+    /* COMPARATIVA REAL VS PLAN */
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .compare-item { background: var(--bg); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .compare-item .ci-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .compare-item .ci-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 0.88rem; }
+    .ci-planned { color: var(--muted); }
+    .ci-actual { font-weight: 700; color: var(--accent); }
+    .ci-actual.over { color: var(--yellow); }
+    .ci-actual.under { color: var(--muted); }
+
+    /* GRÁFICA SEMANAL */
+    .chart-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .chart-title { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .bars { display: flex; gap: 6px; align-items: flex-end; height: 80px; }
+    .bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .bar-track { flex: 1; width: 100%; height: 100%; display: flex; flex-direction: row; align-items: flex-end; justify-content: center; gap: 3px; }
+    .bar-plan { background: var(--border); border-radius: 3px 3px 0 0; flex: 1; max-width: 18px; }
+    .bar-actual { background: var(--accent); border-radius: 3px 3px 0 0; flex: 1; max-width: 18px; }
+    .bar-actual.over { background: var(--yellow); }
+    .bar-label { font-size: 0.65rem; color: var(--muted); }
+
+    /* HISTORIAL */
+    .history-grid { display: flex; flex-direction: column; gap: 8px; }
+    .history-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); font-size: 0.85rem; cursor: pointer; }
+    .history-row:hover { border-color: var(--accent); }
+    .history-week { font-weight: 700; }
+    .history-stats { color: var(--muted); font-size: 0.8rem; display: flex; gap: 10px; }
+    .history-pct { font-weight: 700; }
+    .history-pct.full { color: var(--accent); }
+    .history-pct.partial { color: var(--yellow); }
+    .history-pct.none { color: var(--muted); }
+
+    /* FOOTER */
+    .footer-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .totals { font-size: 0.85rem; color: var(--muted); }
+    .totals strong { color: var(--accent); }
+
+    @media (max-width: 600px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .bars { height: 60px; }
+    }
+
+    /* FC ZONAS */
+    .fc-panel { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .fc-zones { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; }
+    .fc-zone { border-radius: 7px; padding: 8px 4px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+    .fc-zone .fz-name { font-size: 0.7rem; font-weight: 700; }
+    .fc-zone .fz-range { font-size: 0.75rem; font-weight: 800; }
+    .fc-zone .fz-pct { font-size: 0.65rem; opacity: 0.8; }
+    .fc-zone-inline { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+    .fc-pill { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+
+    /* NUTRICIÓN */
+    .nutri-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .nutri-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
+    .nutri-row strong { color: var(--accent); }
+
+    /* CARGA SEMANAL */
+    .load-chart { display: flex; gap: 4px; align-items: flex-end; height: 70px; }
+    .load-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; }
+    .load-bar { width: 100%; border-radius: 3px 3px 0 0; min-height: 4px; }
+    .load-label { font-size: 0.65rem; color: var(--muted); }
+
+    /* ESTADÍSTICAS */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-item { background: var(--bg); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+    .stat-sub { font-size: 0.75rem; color: var(--muted); }
+
+    /* SETTINGS PANEL */
+    .settings-toggle { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 7px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer; }
+    .settings-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* FULLSCREEN MOBILE */
+    @media (display-mode: standalone) {
+      header { padding-top: env(safe-area-inset-top, 12px); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">⛰️ Maratón Trail Orixes Mondariz</div>
+    <div id="countdown" style="font-size:0.85rem; font-weight:700; color:var(--accent);">...</div>
+  </div>
+  <div class="header-meta">
+    <span>42.81 km · +2.143 m · 6 de marzo</span>
+    <span class="phase-badge" id="phaseBadge">Base y Fuerza</span>
+    <span class="streak-badge" id="streakBadge">🔥 Racha: 0 días</span>
+    <button class="settings-toggle" id="btnSettings">⚙️ FC / Ajustes</button>
+  </div>
+  <div id="weekTotals" style="font-size:0.83rem;color:var(--muted);"></div>
+  <div class="week-progress" id="weekProgress"></div>
+</header>
+
+<div class="week-nav" id="weekNav">
+  <span class="week-select-label">Semana:</span>
+</div>
+
+<nav class="day-tabs" id="dayTabs"></nav>
+
+<main>
+  <div class="card" id="settingsCard" style="display:none;">
+    <div class="card-title">⚙️ Ajustes de atleta</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <label style="font-size:0.85rem;color:var(--muted);">FC Máxima:</label>
+      <input type="number" id="inpFcMax" min="130" max="220" placeholder="Ej: 185" style="width:100px;" />
+      <label style="font-size:0.85rem;color:var(--muted);">Objetivo (hh:mm):</label>
+      <input type="text" id="inpGoalTime" placeholder="5:30" style="width:80px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-size:0.88rem;" />
+      <button class="primary" id="btnSaveSettings" style="padding:8px 14px;">Guardar</button>
+    </div>
+    <div class="fc-zones" id="fcZones"></div>
+  </div>
+
+  <div class="card" id="dayCard"></div>
+
+  <div class="card" id="nutriCard" style="display:none;">
+    <div class="card-title">🍌 Calculadora de nutrición para esta sesión</div>
+    <div class="nutri-card" id="nutriContent"></div>
+  </div>
+
+  <div class="card" id="chartCard">
+    <div class="card-title">📊 Km reales vs planificados (semana actual)</div>
+    <div class="chart-wrap">
+      <div class="bars" id="chartBars"></div>
+      <div class="chart-title">
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--border);border-radius:2px;margin-right:4px;"></span>Planificado</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--accent);border-radius:2px;margin-right:4px;"></span>Real</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="elevChartCard">
+    <div class="card-title">⛰️ Desnivel+ real vs planificado (semana actual)</div>
+    <div class="chart-wrap">
+      <div class="bars" id="elevChartBars"></div>
+      <div class="chart-title">
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--border);border-radius:2px;margin-right:4px;"></span>Planificado</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--accent);border-radius:2px;margin-right:4px;"></span>Real</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="loadCard">
+    <div class="card-title">📈 Carga percibida por semana (RPE medio)</div>
+    <div class="load-chart" id="loadChart"></div>
+    <div style="font-size:0.75rem;color:var(--muted);">Basado en el RPE medio de las sesiones completadas cada semana. Verde=carga normal, Amarillo=alta, Rojo=muy alta.</div>
+  </div>
+
+  <div class="card" id="statsCard">
+    <div class="card-title">📊 Estadísticas y predicciones</div>
+    <div class="stats-grid" id="statsGrid"></div>
+  </div>
+
+  <div class="card" id="historyCard">
+    <div class="card-title">📅 Historial de semanas</div>
+    <div class="history-grid" id="historyGrid"></div>
+  </div>
+
+  <div class="footer-bar">
+    <div style="display:none;" id="weekTotals"></div>
+  </div>
+</main>
+
+<script>
+// ───── SETTINGS / FC ─────
+let settings = JSON.parse(localStorage.getItem("mondariz_settings") || '{"fcMax":185,"goalTime":"5:30"}');
+
+function saveSettings() { localStorage.setItem("mondariz_settings", JSON.stringify(settings)); }
+
+const FC_ZONES = [
+  { name:"Z1 Recup.", pctMin:55, pctMax:65, color:"#64748b" },
+  { name:"Z2 Aerób.", pctMin:65, pctMax:76, color:"#10b981" },
+  { name:"Z3 Tempo",  pctMin:76, pctMax:85, color:"#3b82f6" },
+  { name:"Z4 Umbral", pctMin:85, pctMax:92, color:"#f59e0b" },
+  { name:"Z5 VO2",    pctMin:92, pctMax:100, color:"#ef4444" },
+];
+
+function getFcRange(zone) {
+  const fcMax = settings.fcMax || 185;
+  return { min: Math.round(fcMax * zone.pctMin/100), max: Math.round(fcMax * zone.pctMax/100) };
+}
+
+function renderFcZones() {
+  const el = document.getElementById("fcZones");
+  if (!el) return;
+  el.innerHTML = FC_ZONES.map(z => {
+    const r = getFcRange(z);
+    return `<div class="fc-zone" style="background:${z.color}22;border:1px solid ${z.color}55;">
+      <div class="fz-name" style="color:${z.color};">${z.name}</div>
+      <div class="fz-range" style="color:${z.color};">${r.min}–${r.max}</div>
+      <div class="fz-pct">${z.pctMin}–${z.pctMax}%</div>
+    </div>`;
+  }).join("");
+}
+
+function getFcPillsHtml(zoneNames) {
+  return zoneNames.map(zName => {
+    const z = FC_ZONES.find(z => z.name.includes(zName.replace("Z","Z").trim()));
+    if (!z) return "";
+    const r = getFcRange(z);
+    return `<span class="fc-pill" style="background:${z.color}22;color:${z.color};border:1px solid ${z.color}55;">${z.name}: ${r.min}–${r.max} ppm</span>`;
+  }).join("");
+}
+
+document.getElementById("btnSettings").addEventListener("click", () => {
+  const card = document.getElementById("settingsCard");
+  const visible = card.style.display !== "none";
+  card.style.display = visible ? "none" : "flex";
+  if (!visible) {
+    document.getElementById("inpFcMax").value = settings.fcMax || 185;
+    document.getElementById("inpGoalTime").value = settings.goalTime || "5:30";
+    renderFcZones();
+  }
+});
+
+document.getElementById("btnSaveSettings").addEventListener("click", () => {
+  settings.fcMax = parseInt(document.getElementById("inpFcMax").value) || 185;
+  settings.goalTime = document.getElementById("inpGoalTime").value || "5:30";
+  saveSettings();
+  renderFcZones();
+  renderDay();
+  renderStats();
+});
+
+// ───── PLAN COMPLETO 14 SEMANAS ─────
+const PHASES = [
+  { weeks: [1,2,3,4],      name: "Base y Fuerza",   color: "#10b981" },
+  { weeks: [5,6,7,8,9],    name: "Específico",       color: "#3b82f6" },
+  { weeks: [10,11,12],     name: "Pico",             color: "#f59e0b" },
+  { weeks: [13,14],        name: "Tapering",         color: "#a78bfa" },
+];
+
+const ICONS = { fuerza: "💪", rodaje: "🏃", montaña: "🏔️", descanso: "😴", bici: "🚴" };
+
+function mkDay(day, fullDay, type, session, km, elev, exec) {
+  return { day, fullDay, type, session, km, elev, exec };
+}
+
+const WEEKS = {
+  1: {
+    label: "Sem 1 — Base",
+    days: [
+      mkDay("Lun","Lunes","fuerza","Fuerza específica de trail",0,0,
+        "• Calentamiento (10'): Movilidad de cadera y tobillo + 2x15 sentadillas al aire.\n• Bloque principal (30'):\n  - Sentadilla búlgara: 3x10 por pierna (bajada lenta 3 seg).\n  - Step-down excéntrico: 3x12 por pierna.\n  - Peso muerto rumano a una pierna: 3x10/pierna.\n  - Elevación de gemelos en escalón: 3x15.\n• Core (5'): Plancha frontal 3x45\" + plancha lateral 2x30\"/lado."),
+      mkDay("Mar","Martes","rodaje","Rodaje aeróbico Z2",13,150,
+        "• Duración: 1h15 máx.\n• Terreno: Pista forestal o sendero fácil.\n• Intensidad: Z2 — ritmo conversacional (RPE 4-5/10).\n• Objetivo: Sumar volumen aeróbico sin fatiga muscular.\n• Final: 5' estiramientos suaves gemelos e isquios."),
+      mkDay("Mié","Miércoles","descanso","Descanso activo / Movilidad",0,0,
+        "• Día de recuperación.\n• Opcional: 20' de movilidad articular, foam roller en cuádriceps/gemelos y core suave."),
+      mkDay("Jue","Jueves","rodaje","Series en subida (o Bici Z2)",12,350,
+        "• Opción A — Correr (1h20):\n  - Calentamiento: 20' trote suave Z1-Z2.\n  - Bloque: 8 x 2' en subida (pendiente 10-12%) a Z4 (RPE 7-8/10). Rec. bajando al trote.\n  - Vuelta a la calma: 15' suave en llano.\n• Opción B — Bici (1h30): Rodaje Z2-Z3, cadencia 85-90 rpm."),
+      mkDay("Vie","Viernes","descanso","Descanso total",0,0,
+        "• Descanso completo para llegar fresco al doblete de montaña del fin de semana.\n• Prioriza hidratación y buen descanso."),
+      mkDay("Sáb","Sábado","montaña","Montaña Z2 (técnico suave)",14,500,
+        "• Terreno: Sendero de montaña.\n• Intensidad: Z2 constante (RPE 5/10).\n• Power hiking en rampas duras. En bajadas: pasos cortos y rápidos."),
+      mkDay("Dom","Domingo","montaña","Tirada larga + Nutrición",18,800,
+        "• Terreno: Montaña ~45 m+/km.\n• Intensidad: Z2 (RPE 5-6/10).\n• Nutrición obligatoria: 1 gel o 40-60g HC/hora + 500 ml agua con sales.\n• Objetivo: Entrenar estómago y piernas juntos."),
+    ]
+  },
+  2: {
+    label: "Sem 2 — Base",
+    days: [
+      mkDay("Lun","Lunes","fuerza","Fuerza + Excéntrico cuádriceps",0,0,
+        "• Calentamiento: 10' movilidad.\n• Bloque (35'):\n  - Sentadilla búlgara: 3x12/pierna (3 seg bajada).\n  - Step-down excéntrico: 3x15/pierna.\n  - Peso muerto a una pierna: 3x12/pierna.\n  - Gemelos en escalón: 4x15.\n  - Propiocepción: 3x40\" en equilibrio sobre una pierna.\n• Core: Rueda abdominal 3x8 + plancha lateral 2x35\"/lado."),
+      mkDay("Mar","Martes","rodaje","Rodaje Z2 continuo",14,180,
+        "• Duración: 1h20.\n• Terreno: Mixto (asfalto/tierra).\n• Intensidad: Z2 estricto (RPE 4-5/10). Si subes a Z3, reduce el ritmo."),
+      mkDay("Mié","Miércoles","descanso","Descanso activo",0,0,
+        "• Foam roller 15'. Opcional: 20' de bici muy suave o natación."),
+      mkDay("Jue","Jueves","rodaje","Tempo en subida + llano",13,400,
+        "• Calentamiento: 20' Z1-Z2.\n• Bloque: 3 x 8' a ritmo umbral (Z3-Z4, RPE 7/10) en pendiente 6-8%. Rec. 3' trote.\n• Vuelta a la calma: 10' suave."),
+      mkDay("Vie","Viernes","descanso","Descanso total",0,0,
+        "• Descanso completo."),
+      mkDay("Sáb","Sábado","montaña","Montaña Z2 progresivo",16,600,
+        "• Ruta con más desnivel que la semana pasada. Z2 en subidas, técnica en bajadas."),
+      mkDay("Dom","Domingo","montaña","Tirada larga con nutrición",20,900,
+        "• Z2 todo el rato. Mínimo 2 geles o 60-80g HC/hora. Practica bastones si los usarás en la carrera."),
+    ]
+  },
+  3: {
+    label: "Sem 3 — Base",
+    days: [
+      mkDay("Lun","Lunes","fuerza","Fuerza específica",0,0,"• Mismo circuito que semana 2 pero aumenta 1 serie en cada ejercicio. Añade zancadas laterales con banda elástica: 3x15/lado."),
+      mkDay("Mar","Martes","rodaje","Rodaje Z2 + Strides",15,200,"• 1h20 Z2. En los últimos 15', incluye 6 aceleraciones suaves de 20\" (a 90% esfuerzo) con recuperación caminando 40\"."),
+      mkDay("Mié","Miércoles","descanso","Descanso activo",0,0,"• Foam roller y movilidad 20'."),
+      mkDay("Jue","Jueves","montaña","Series largas en subida",14,500,"• Calentamiento: 20'. Bloque: 6 x 4' al 10-12% (Z4). Rec. bajando. Vuelta a la calma 15'."),
+      mkDay("Vie","Viernes","descanso","Descanso total",0,0,"• Descanso completo."),
+      mkDay("Sáb","Sábado","montaña","Montaña Z2 — Técnica de bajada",16,650,"• Enfoque en bajadas: pasos cortos, cadencia alta, rodilla semiflexionada, mirada 2-3m adelante."),
+      mkDay("Dom","Domingo","montaña","Tirada larga máxima sem 3",22,1000,"• Pico de volumen del bloque Base. Z2. Nutrición cada 45'. Hidrata con sales."),
+    ]
+  },
+  4: {
+    label: "Sem 4 — Descarga",
+    days: [
+      mkDay("Lun","Lunes","descanso","Descanso completo",0,0,"• Semana de descarga. Prioriza el sueño y la alimentación."),
+      mkDay("Mar","Martes","rodaje","Rodaje suave Z1-Z2",10,100,"• 50' muy suave. RPE 4/10 máximo."),
+      mkDay("Mié","Miércoles","fuerza","Fuerza suave (mantenimiento)",0,0,"• 2 series de cada ejercicio (no al fallo). Movimiento suave."),
+      mkDay("Jue","Jueves","rodaje","Rodaje Z2 corto",10,150,"• 55'. Terreno sencillo."),
+      mkDay("Vie","Viernes","descanso","Descanso total",0,0,"• Descanso completo."),
+      mkDay("Sáb","Sábado","montaña","Montaña suave Z1-Z2",12,400,"• Sin presión. Disfruta del paisaje. RPE 4-5."),
+      mkDay("Dom","Domingo","montaña","Rodaje montaña moderado",14,500,"• Z2 relajado. No fuerces tiempos ni desnivel."),
+    ]
+  },
+};
+
+// Semanas 5-14: placeholder hasta que el entrenador las defina
+for (let w = 5; w <= 14; w++) {
+  const phase = w <= 9 ? "Específico" : w <= 12 ? "Pico" : "Tapering";
+  const labels = {5:"Esp",6:"Esp",7:"Esp",8:"Desc",9:"Esp",10:"Pico",11:"Pico",12:"Pico",13:"Tape",14:"Tape"};
+  WEEKS[w] = {
+    label: `Sem ${w} — ${labels[w] || phase}`,
+    days: ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map((d,i) => mkDay(d, ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"][i],
+      "descanso","Plan por definir con el entrenador",0,0,
+      "⏳ Esta semana aún no ha sido planificada.\nAl terminar la semana anterior, comparte tu resumen con el entrenador y recibirás el plan detallado."))
+  };
+}
+
+// ───── ESTADO ─────
+const TOTAL_WEEKS = 14;
+const RACE_DATE = new Date(2027, 2, 6); // 6 de marzo 2027
+
+let activeWeek = parseInt(localStorage.getItem("mondariz_activeWeek") || "1");
+let activeDay = 0;
+let logs = JSON.parse(localStorage.getItem("mondariz_logs_v2") || "{}");
+
+const cleanField = v => (v === undefined || v === null || v === "undefined") ? "" : v;
+
+function getLog(w, d) {
+  const saved = (logs[w] || [])[d];
+  if (!saved) return { done: false, rpe: "", notes: "", actualKm: "", actualElev: "" };
+  return {
+    done:       Boolean(saved.done),
+    rpe:        cleanField(saved.rpe),
+    notes:      cleanField(saved.notes),
+    actualKm:   cleanField(saved.actualKm),
+    actualElev: cleanField(saved.actualElev),
+  };
+}
+
+// Limpiar posibles "undefined" guardados en versiones previas
+(function sanitizeStoredLogs() {
+  let changed = false;
+  Object.keys(logs).forEach(w => {
+    if (Array.isArray(logs[w])) {
+      logs[w] = logs[w].map(item => {
+        if (!item) return item;
+        const next = { ...item };
+        ["rpe", "notes", "actualKm", "actualElev"].forEach(k => {
+          if (next[k] === "undefined" || next[k] === null || next[k] === undefined) {
+            if (next[k] === "undefined") changed = true;
+            next[k] = "";
+          }
+        });
+        return next;
+      });
+    }
+  });
+  if (changed) localStorage.setItem("mondariz_logs_v2", JSON.stringify(logs));
+})();
+function setLog(w, d, data) {
+  if (!logs[w]) logs[w] = Array(7).fill(null).map(() => ({}));
+  logs[w][d] = data;
+  localStorage.setItem("mondariz_logs_v2", JSON.stringify(logs));
+}
+
+// ───── COUNTDOWN + FASE ─────
+function getPhaseForWeek(w) {
+  return PHASES.find(p => p.weeks.includes(w)) || PHASES[0];
+}
+
+function updateHeader() {
+  const now = new Date();
+  const diff = Math.ceil((RACE_DATE - now) / (1000 * 60 * 60 * 24));
+  const weeks = (diff / 7).toFixed(1);
+  document.getElementById("countdown").textContent = `Faltan ${diff} días (${weeks} sem)`;
+
+  const phase = getPhaseForWeek(activeWeek);
+  const badge = document.getElementById("phaseBadge");
+  badge.textContent = phase.name;
+  badge.style.background = phase.color + "22";
+  badge.style.color = phase.color;
+  badge.style.borderColor = phase.color + "55";
+
+  // Streak
+  const streak = calcStreak();
+  document.getElementById("streakBadge").textContent = `🔥 Racha: ${streak} día${streak !== 1 ? "s" : ""}`;
+}
+
+function calcStreak() {
+  let streak = 0;
+  outer: for (let w = activeWeek; w >= 1; w--) {
+    const days = WEEKS[w]?.days || [];
+    const startDay = w === activeWeek ? activeDay : 6;
+    for (let d = startDay; d >= 0; d--) {
+      const l = getLog(w, d);
+      const planned = (days[d]?.km || 0) + (days[d]?.elev || 0);
+      if (planned === 0) continue; // descanso no cuenta
+      if (l.done) streak++;
+      else break outer;
+    }
+  }
+  return streak;
+}
+
+// ───── PROGRESS BAR ─────
+function renderProgress() {
+  const wrap = document.getElementById("weekProgress");
+  wrap.innerHTML = "";
+  const days = WEEKS[activeWeek]?.days || [];
+  days.forEach((d, i) => {
+    const el = document.createElement("div");
+    el.className = "prog-day";
+    const l = getLog(activeWeek, i);
+    if (l.done) el.classList.add("done");
+    else if (i === activeDay) el.classList.add("today");
+    wrap.appendChild(el);
+  });
+}
+
+// ───── WEEK NAV ─────
+function renderWeekNav() {
+  const nav = document.getElementById("weekNav");
+  nav.innerHTML = '<span class="week-select-label">Semana:</span>';
+  for (let w = 1; w <= TOTAL_WEEKS; w++) {
+    const btn = document.createElement("button");
+    const hasData = (logs[w] || []).some(l => l && l.done);
+    btn.textContent = WEEKS[w]?.label || `Sem ${w}`;
+    btn.className = (w === activeWeek ? "active " : "") + (hasData ? "has-data" : "");
+    btn.addEventListener("click", () => { activeWeek = w; activeDay = 0; localStorage.setItem("mondariz_activeWeek", w); refresh(); });
+    nav.appendChild(btn);
+  }
+}
+
+// ───── DAY TABS ─────
+function renderDayTabs() {
+  const nav = document.getElementById("dayTabs");
+  nav.innerHTML = "";
+  const days = WEEKS[activeWeek]?.days || [];
+  days.forEach((d, i) => {
+    const l = getLog(activeWeek, i);
+    const btn = document.createElement("button");
+    btn.className = "day-tab" + (i === activeDay ? " active" : "") + (l.done ? " done" : "");
+    btn.innerHTML = `<span class="tab-icon">${ICONS[d.type] || "📋"}</span><span class="tab-label">${d.day}</span><span class="done-mark">${l.done ? "✅" : ""}</span>`;
+    btn.addEventListener("click", () => { activeDay = i; renderDayTabs(); renderDay(); renderChart(); });
+    nav.appendChild(btn);
+  });
+}
+
+// ───── DAY CARD ─────
+function renderDay() {
+  const days = WEEKS[activeWeek]?.days || [];
+  const item = days[activeDay];
+  if (!item) return;
+  const log = getLog(activeWeek, activeDay);
+  const card = document.getElementById("dayCard");
+
+  const isDone = log.done;
+  const actualKm = parseFloat(log.actualKm) || 0;
+  const actualElev = parseFloat(log.actualElev) || 0;
+  const kmClass = actualKm > item.km ? "over" : actualKm > 0 && actualKm < item.km ? "under" : "";
+  const elevClass = actualElev > item.elev ? "over" : actualElev > 0 && actualElev < item.elev ? "under" : "";
+
+  card.innerHTML = `
+    <div class="session-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:1.8rem;">${ICONS[item.type] || "📋"}</span>
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);">${item.fullDay} · Semana ${activeWeek}</div>
+          <div class="session-title">${item.session}</div>
+        </div>
+      </div>
+      <div class="badges">
+        ${item.km > 0 ? `<span class="badge">🏃 ${item.km} km</span>` : ""}
+        ${item.elev > 0 ? `<span class="badge">⬆️ +${item.elev} m</span>` : ""}
+      </div>
+    </div>
+
+    <div class="exec-block">${injectFcPills(item.exec)}</div>
+
+    <div class="user-block">
+      <div class="block-title">Tu registro del día</div>
+
+      <button type="button" class="primary ${isDone ? "done-btn" : ""}" id="btnToggle">
+        ${isDone ? "✅ Sesión completada — Toca para desmarcar" : "✔️ Marcar como completada"}
+      </button>
+
+      <div class="compare-grid">
+        <div class="compare-item">
+          <div class="ci-label">Kilómetros</div>
+          <div class="ci-row">
+            <span class="ci-planned">Plan: ${item.km} km</span>
+            <input type="number" step="0.1" min="0" placeholder="Real" value="${log.actualKm}" id="inpKm" style="width:80px;" />
+          </div>
+          ${actualKm > 0 ? `<div class="ci-actual ${kmClass}">${actualKm >= item.km ? "✅" : "⚠️"} Real: ${actualKm.toFixed(1)} km</div>` : ""}
+        </div>
+        <div class="compare-item">
+          <div class="ci-label">Desnivel positivo</div>
+          <div class="ci-row">
+            <span class="ci-planned">Plan: +${item.elev} m</span>
+            <input type="number" step="10" min="0" placeholder="Real" value="${log.actualElev}" id="inpElev" style="width:80px;" />
+          </div>
+          ${actualElev > 0 ? `<div class="ci-actual ${elevClass}">${actualElev >= item.elev ? "✅" : "⚠️"} Real: +${actualElev} m</div>` : ""}
+        </div>
+      </div>
+
+      <div class="user-row">
+        <label>RPE (1-10):</label>
+        <input type="number" min="1" max="10" placeholder="1-10" value="${log.rpe ?? ''}" id="inpRpe" />
+      </div>
+      <textarea id="txtNotes" placeholder="✍️ Sensaciones, pulso, molestias, terreno...">${log.notes ?? ''}</textarea>
+    </div>
+  `;
+
+  const save = () => {
+    setLog(activeWeek, activeDay, {
+      done: document.getElementById("btnToggle").classList.contains("done-btn"),
+      rpe: document.getElementById("inpRpe").value,
+      notes: document.getElementById("txtNotes").value,
+      actualKm: document.getElementById("inpKm").value,
+      actualElev: document.getElementById("inpElev").value,
+    });
+    renderProgress();
+    renderDayTabs();
+    renderTotals();
+    renderChart();
+    renderHistory();
+    updateHeader();
+    renderLoadChart();
+    renderStats();
+  };
+
+  document.getElementById("btnToggle").addEventListener("click", () => {
+    const btn = document.getElementById("btnToggle");
+    const nowDone = !btn.classList.contains("done-btn");
+    btn.classList.toggle("done-btn", nowDone);
+    btn.textContent = nowDone ? "✅ Sesión completada — Toca para desmarcar" : "✔️ Marcar como completada";
+    setLog(activeWeek, activeDay, {
+      done: nowDone,
+      rpe: document.getElementById("inpRpe").value,
+      notes: document.getElementById("txtNotes").value,
+      actualKm: document.getElementById("inpKm").value,
+      actualElev: document.getElementById("inpElev").value,
+    });
+    renderProgress(); renderDayTabs(); renderTotals(); renderChart(); renderHistory(); updateHeader(); renderNutrition(item); renderLoadChart(); renderStats();
+  });
+
+  ["inpRpe","inpKm","inpElev"].forEach(id => document.getElementById(id)?.addEventListener("input", save));
+  document.getElementById("txtNotes").addEventListener("input", save);
+  renderNutrition(item);
+}
+
+// ───── GRÁFICA ─────
+function renderChart() {
+  const days = WEEKS[activeWeek]?.days || [];
+  const maxKm = Math.max(...days.map(d => d.km), 1);
+  const container = document.getElementById("chartBars");
+  container.innerHTML = "";
+  days.forEach((d, i) => {
+    const l = getLog(activeWeek, i);
+    const actual = l.actualKm !== "" ? (parseFloat(l.actualKm) || 0) : (l.done ? d.km : 0);
+    const planPct = (d.km / maxKm) * 100;
+    const actPct = Math.min((actual / maxKm) * 100, 120);
+    const col = document.createElement("div");
+    col.className = "bar-col";
+    const over = actual > d.km && actual > 0;
+    col.innerHTML = `
+      <div class="bar-track" title="${d.fullDay}: Plan ${d.km}km / Real ${actual}km">
+        <div class="bar-plan" style="height:${planPct}%;min-height:3px;"></div>
+        ${actual > 0 ? `<div class="bar-actual ${over ? "over" : ""}" style="height:${actPct}%;min-height:3px;"></div>` : ""}
+      </div>
+      <div class="bar-label">${d.day}</div>
+    `;
+    container.appendChild(col);
+  });
+
+  // Gráfica de desnivel
+  const maxElev = Math.max(...days.map(d => d.elev), 1);
+  const elevContainer = document.getElementById("elevChartBars");
+  elevContainer.innerHTML = "";
+  days.forEach((d, i) => {
+    const l = getLog(activeWeek, i);
+    const actual = l.actualElev !== "" ? (parseFloat(l.actualElev) || 0) : (l.done ? d.elev : 0);
+    const planPct = (d.elev / maxElev) * 100;
+    const actPct = Math.min((actual / maxElev) * 100, 120);
+    const col = document.createElement("div");
+    col.className = "bar-col";
+    const over = actual > d.elev && actual > 0;
+    col.innerHTML = `
+      <div class="bar-track" title="${d.fullDay}: Plan +${d.elev}m / Real +${actual}m">
+        <div class="bar-plan" style="height:${planPct}%;min-height:3px;"></div>
+        ${actual > 0 ? `<div class="bar-actual ${over ? "over" : ""}" style="height:${actPct}%;min-height:3px;"></div>` : ""}
+      </div>
+      <div class="bar-label">${d.day}</div>
+    `;
+    elevContainer.appendChild(col);
+  });
+}
+
+// ───── TOTALES ─────
+function renderTotals() {
+  const days = WEEKS[activeWeek]?.days || [];
+  const planKm = days.reduce((s,d) => s + d.km, 0);
+  const planEl = days.reduce((s,d) => s + d.elev, 0);
+  const doneCount = days.filter((_, i) => getLog(activeWeek, i).done).length;
+  const actualKm = days.reduce((s,d,i) => {
+    const l = getLog(activeWeek,i);
+    return s + (l.actualKm !== "" ? (parseFloat(l.actualKm)||0) : (l.done ? d.km : 0));
+  }, 0);
+  const actualEl = days.reduce((s,d,i) => {
+    const l = getLog(activeWeek,i);
+    return s + (l.actualElev !== "" ? (parseFloat(l.actualElev)||0) : (l.done ? d.elev : 0));
+  }, 0);
+  document.getElementById("weekTotals").innerHTML =
+    `<strong>${doneCount}/7</strong> días hechos &nbsp;|&nbsp; Km: <strong>${actualKm.toFixed(1)}</strong> / ${planKm} plan &nbsp;|&nbsp; Desnivel: <strong>+${Math.round(actualEl)}</strong> / +${planEl} m plan`;}
+
+// ───── HISTORIAL ─────
+function renderHistory() {
+  const grid = document.getElementById("historyGrid");
+  const rows = [];
+  for (let w = 1; w <= TOTAL_WEEKS; w++) {
+    const days = WEEKS[w]?.days || [];
+    const doneCount = days.filter((_, i) => getLog(w, i).done).length;
+    const totalDays = days.filter(d => d.type !== "descanso").length;
+    if (w > activeWeek && doneCount === 0) continue;
+    const pct = totalDays > 0 ? Math.round((doneCount / totalDays) * 100) : 0;
+    const pctClass = pct === 100 ? "full" : pct > 0 ? "partial" : "none";
+    const phase = getPhaseForWeek(w);
+    rows.push(`<div class="history-row" data-w="${w}">
+      <div>
+        <div class="history-week">${WEEKS[w]?.label || "Sem " + w}</div>
+        <div style="font-size:0.72rem;color:${phase.color}">${phase.name}</div>
+      </div>
+      <div class="history-stats">
+        <span>${doneCount}/${totalDays} sesiones</span>
+        <span class="history-pct ${pctClass}">${pct}%</span>
+      </div>
+    </div>`);
+  }
+  grid.innerHTML = rows.length ? rows.join("") : '<div style="color:var(--muted);font-size:0.85rem;">Aún no hay semanas registradas.</div>';
+  grid.querySelectorAll(".history-row").forEach(el => {
+    el.addEventListener("click", () => {
+      activeWeek = parseInt(el.dataset.w);
+      activeDay = 0;
+      localStorage.setItem("mondariz_activeWeek", activeWeek);
+      refresh();
+    });
+  });
+}
+
+// ───── FC PILLS EN EL BLOQUE DE EJECUCIÓN ─────
+function injectFcPills(execText) {
+  const fcMax = settings.fcMax || 185;
+  return execText.replace(/Z([1-5])/g, (match, num) => {
+    const z = FC_ZONES[parseInt(num)-1];
+    if (!z) return match;
+    const r = getFcRange(z);
+    return `${match} <span class="fc-pill" style="background:${z.color}22;color:${z.color};border:1px solid ${z.color}55;font-size:0.7rem;padding:1px 6px;border-radius:999px;">${r.min}–${r.max}ppm</span>`;
+  });
+}
+
+// ───── NUTRICIÓN ─────
+function renderNutrition(item) {
+  const card = document.getElementById("nutriCard");
+  if (item.type !== "montaña" || item.km < 10) { card.style.display = "none"; return; }
+  card.style.display = "flex";
+  const kmEsfuerzo = item.km + item.elev / 100;
+  const estHours = (kmEsfuerzo * 6.2) / 60; // ~6:12/km-esfuerzo en Z2 de montaña
+  const hh = Math.floor(estHours);
+  const mm = Math.round((estHours - hh) * 60);
+  const gelsMin = Math.round(estHours * 40);
+  const gelsMax = Math.round(estHours * 70);
+  const waterL = (estHours * 0.5).toFixed(1);
+  document.getElementById("nutriContent").innerHTML = `
+    <div class="nutri-row"><span>⏱️ Duración estimada</span><strong>~${hh}h${mm > 0 ? mm+"'" : ""}</strong></div>
+    <div class="nutri-row"><span>🍬 Carbohidratos/hora</span><strong>40–70 g/hora</strong></div>
+    <div class="nutri-row"><span>🍌 Total carbohidratos</span><strong>${gelsMin}–${gelsMax} g</strong></div>
+    <div class="nutri-row"><span>💧 Agua estimada</span><strong>~${waterL} L + sales</strong></div>
+    <div class="nutri-row"><span>⏰ Cadencia de ingesta</span><strong>Cada 30–40 min</strong></div>
+    <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Referencia: 1 gel ≈ 25g HC, 1 barrita ≈ 40g HC. Practica en entrenamiento antes de la carrera.</div>
+  `;
+}
+
+// ───── GRÁFICA DE CARGA SEMANAL (RPE medio) ─────
+function renderLoadChart() {
+  const container = document.getElementById("loadChart");
+  container.innerHTML = "";
+  const rpeByWeek = [];
+  for (let w = 1; w <= TOTAL_WEEKS; w++) {
+    const days = WEEKS[w]?.days || [];
+    const rpes = days.map((_, i) => {
+      const l = getLog(w, i);
+      return l.done && l.rpe ? parseFloat(l.rpe) : null;
+    }).filter(r => r !== null);
+    rpeByWeek.push({ w, avg: rpes.length ? rpes.reduce((a,b)=>a+b,0)/rpes.length : 0, count: rpes.length });
+  }
+  const maxRpe = Math.max(...rpeByWeek.map(r => r.avg), 1);
+  rpeByWeek.forEach(({ w, avg, count }) => {
+    const pct = maxRpe > 0 ? (avg / maxRpe) * 100 : 0;
+    const color = avg >= 7.5 ? "#ef4444" : avg >= 6 ? "#f59e0b" : "#10b981";
+    const col = document.createElement("div");
+    col.className = "load-col";
+    col.title = `Sem ${w}: RPE medio ${avg.toFixed(1)} (${count} sesiones)`;
+    col.innerHTML = `
+      <div class="load-bar" style="height:${Math.max(pct,4)}%;background:${avg>0?color:"#1e293b"};" ></div>
+      <div class="load-label" style="${w===activeWeek?"color:var(--accent);font-weight:700;":""}">S${w}</div>
+    `;
+    container.appendChild(col);
+  });
+}
+
+// ───── ESTADÍSTICAS Y PREDICTOR ─────
+function renderStats() {
+  // Total acumulado real y planificado hasta la semana actual
+  let totalKm = 0, totalElev = 0, totalDone = 0, totalSessions = 0;
+  let planKmAll = 0, planElevAll = 0, doneUpToNow = 0, sessionsUpToNow = 0;
+  for (let w = 1; w <= TOTAL_WEEKS; w++) {
+    const days = WEEKS[w]?.days || [];
+    days.forEach((d, i) => {
+      planKmAll += d.km;
+      planElevAll += d.elev;
+      if (d.type !== "descanso") {
+        totalSessions++;
+        if (w <= activeWeek) sessionsUpToNow++;
+      }
+      const l = getLog(w, i);
+      if (l.done) {
+        totalDone++;
+        if (w <= activeWeek && d.type !== "descanso") doneUpToNow++;
+        totalKm += l.actualKm !== "" ? (parseFloat(l.actualKm) || 0) : d.km;
+        totalElev += l.actualElev !== "" ? (parseFloat(l.actualElev) || 0) : d.elev;
+      }
+    });
+  }
+
+  // Mejor día de la semana
+  const rpeByDay = Array(7).fill(null).map(() => ({ sum:0, count:0 }));
+  for (let w = 1; w <= TOTAL_WEEKS; w++) {
+    WEEKS[w]?.days?.forEach((d, i) => {
+      const l = getLog(w, i);
+      if (l.done && l.rpe) { rpeByDay[i].sum += parseFloat(l.rpe); rpeByDay[i].count++; }
+    });
+  }
+  const dayNames = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+  let bestDay = null, bestRpe = 999;
+  rpeByDay.forEach((r, i) => {
+    if (r.count > 0) {
+      const avg = r.sum / r.count;
+      if (avg < bestRpe) { bestRpe = avg; bestDay = i; }
+    }
+  });
+
+  // Predictor de tiempo (interpola entre 6h00 de referencia y tu objetivo según cumplimiento hasta la semana actual)
+  let predictedTime = "—";
+  const goalParts = (settings.goalTime || "5:30").split(":").map(Number);
+  const goalMins = (goalParts[0] || 5) * 60 + (goalParts[1] || 30);
+  const refMins = 360; // 6h00 anterior
+  const activeRatio = sessionsUpToNow > 0 ? Math.min(doneUpToNow / sessionsUpToNow, 1) : 0;
+  const doneRatio = totalSessions > 0 ? totalDone / totalSessions : 0;
+  if (doneUpToNow > 0) {
+    const predMins = Math.round(refMins - (refMins - goalMins) * activeRatio);
+    const ph = Math.floor(predMins / 60), pm = predMins % 60;
+    predictedTime = `${ph}h${pm.toString().padStart(2,"0")}'`;
+  }
+
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="stat-item">
+      <div class="stat-label">Km acumulados (real)</div>
+      <div class="stat-value">${totalKm.toFixed(1)} km</div>
+      <div class="stat-sub">de ${planKmAll} km planificados</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Desnivel acumulado (real)</div>
+      <div class="stat-value">+${Math.round(totalElev)} m</div>
+      <div class="stat-sub">de +${planElevAll} m planificados</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Sesiones completadas</div>
+      <div class="stat-value">${totalDone}/${totalSessions}</div>
+      <div class="stat-sub">${Math.round(doneRatio*100)}% del plan definido</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Predicción de tiempo carrera</div>
+      <div class="stat-value">${predictedTime}</div>
+      <div class="stat-sub">Objetivo: ${settings.goalTime || "5:30"} · Ref: 6h00 anterior</div>
+    </div>
+    <div class="stat-item" style="grid-column:1/-1;">
+      <div class="stat-label">Tu mejor día de la semana por RPE</div>
+      <div class="stat-value" style="font-size:1rem;">${bestDay !== null ? `${dayNames[bestDay]} 🏆` : "Sin datos aún"}</div>
+      <div class="stat-sub">${bestDay !== null ? `RPE medio ${bestRpe.toFixed(1)}/10 — tu cuerpo responde mejor ese día` : "Registra más sesiones con RPE para ver el análisis"}</div>
+    </div>
+  `;
+}
+
+// ───── REFRESH ─────
+function refresh() {
+  updateHeader();
+  renderProgress();
+  renderWeekNav();
+  renderDayTabs();
+  renderDay();
+  renderChart();
+  renderTotals();
+  renderHistory();
+  renderLoadChart();
+  renderStats();
+}
+
+refresh();
+</script>
+</body>
+</html>
