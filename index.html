@@ -189,14 +189,20 @@
 
 <main>
   <div class="card" id="settingsCard" style="display:none;">
-    <div class="card-title">⚙️ Ajustes de atleta</div>
+    <div class="card-title">⚙️ Ajustes de atleta y GitHub Sync</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
       <label style="font-size:0.85rem;color:var(--muted);">FC Máxima:</label>
       <input type="number" id="inpFcMax" min="130" max="220" placeholder="Ej: 185" style="width:100px;" />
       <label style="font-size:0.85rem;color:var(--muted);">Objetivo (hh:mm):</label>
       <input type="text" id="inpGoalTime" placeholder="5:30" style="width:80px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-size:0.88rem;" />
-      <button class="primary" id="btnSaveSettings" style="padding:8px 14px;">Guardar</button>
+      <button class="primary done-btn" id="btnSaveSettings" style="padding:8px 14px;">Guardar</button>
     </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:10px;">
+      <input type="text" id="inpGhRepo" placeholder="Repo: usuario/trail-mondariz" style="flex:1;min-width:180px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-size:0.85rem;" />
+      <input type="password" id="inpGhToken" placeholder="GitHub Token (ghp_... / github_pat_...)" style="flex:1;min-width:200px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-size:0.85rem;" />
+      <button class="primary" id="btnSyncNow" style="padding:8px 12px;font-size:0.82rem;">☁️ Sincronizar</button>
+    </div>
+    <div id="syncStatus" style="font-size:0.78rem;color:var(--muted);">☁️ GitHub Sync: sin configurar</div>
     <div class="fc-zones" id="fcZones"></div>
   </div>
 
@@ -251,10 +257,75 @@
 </main>
 
 <script>
-// ───── SETTINGS / FC ─────
-let settings = JSON.parse(localStorage.getItem("mondariz_settings") || '{"fcMax":185,"goalTime":"5:30"}');
+// ───── SETTINGS / FC / GITHUB SYNC ─────
+let settings = JSON.parse(localStorage.getItem("mondariz_settings") || '{"fcMax":185,"goalTime":"5:30","ghRepo":"","ghToken":""}');
 
 function saveSettings() { localStorage.setItem("mondariz_settings", JSON.stringify(settings)); }
+
+function setSyncStatus(msg, color = "var(--muted)") {
+  const el = document.getElementById("syncStatus");
+  if (el) { el.textContent = msg; el.style.color = color; }
+}
+
+let ghSyncTimer = null;
+async function pullLogsFromGitHub() {
+  if (!settings.ghRepo || !settings.ghToken) return;
+  setSyncStatus("⏳ Descargando datos de GitHub...", "var(--yellow)");
+  try {
+    const res = await fetch(`https://api.github.com/repos/${settings.ghRepo}/contents/logs.json?t=${Date.now()}`, {
+      cache: "no-store",
+      headers: { "Authorization": `Bearer ${settings.ghToken}`, "Accept": "application/vnd.github+json" }
+    });
+    if (res.status === 404) {
+      setSyncStatus("☁️ GitHub listo (aún no existe logs.json, se creará al guardar)", "var(--muted)");
+      return;
+    }
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
+    const remoteLogs = JSON.parse(decoded);
+    if (remoteLogs && typeof remoteLogs === "object") {
+      logs = remoteLogs;
+      localStorage.setItem("mondariz_logs_v2", JSON.stringify(logs));
+      refresh();
+pullLogsFromGitHub();
+      setSyncStatus("✅ Sincronizado desde GitHub", "var(--accent)");
+    }
+  } catch (err) {
+    setSyncStatus("❌ Error al leer GitHub: " + err.message, "var(--red)");
+  }
+}
+
+async function pushLogsToGitHub() {
+  if (!settings.ghRepo || !settings.ghToken) return;
+  setSyncStatus("⏳ Guardando en GitHub...", "var(--yellow)");
+  try {
+    const url = `https://api.github.com/repos/${settings.ghRepo}/contents/logs.json`;
+    const headers = { "Authorization": `Bearer ${settings.ghToken}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
+    let sha = undefined;
+    const getRes = await fetch(url, { headers });
+    if (getRes.ok) {
+      const existing = await getRes.json();
+      sha = existing.sha;
+    }
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(logs, null, 2))));
+    const putRes = await fetch(url, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ message: "Actualizar logs de entrenamiento", content, ...(sha ? { sha } : {}) })
+    });
+    if (!putRes.ok) throw new Error("HTTP " + putRes.status);
+    setSyncStatus("✅ Guardado en GitHub (logs.json)", "var(--accent)");
+  } catch (err) {
+    setSyncStatus("❌ Error al guardar en GitHub: " + err.message, "var(--red)");
+  }
+}
+
+function scheduleGitHubPush() {
+  if (!settings.ghRepo || !settings.ghToken) return;
+  clearTimeout(ghSyncTimer);
+  ghSyncTimer = setTimeout(pushLogsToGitHub, 1500);
+}
 
 const FC_ZONES = [
   { name:"Z1 Recup.", pctMin:55, pctMax:65, color:"#64748b" },
@@ -298,6 +369,8 @@ document.getElementById("btnSettings").addEventListener("click", () => {
   if (!visible) {
     document.getElementById("inpFcMax").value = settings.fcMax || 185;
     document.getElementById("inpGoalTime").value = settings.goalTime || "5:30";
+    document.getElementById("inpGhRepo").value = settings.ghRepo || "";
+    document.getElementById("inpGhToken").value = settings.ghToken || "";
     renderFcZones();
   }
 });
@@ -305,10 +378,20 @@ document.getElementById("btnSettings").addEventListener("click", () => {
 document.getElementById("btnSaveSettings").addEventListener("click", () => {
   settings.fcMax = parseInt(document.getElementById("inpFcMax").value) || 185;
   settings.goalTime = document.getElementById("inpGoalTime").value || "5:30";
+  settings.ghRepo = document.getElementById("inpGhRepo").value.trim();
+  settings.ghToken = document.getElementById("inpGhToken").value.trim();
   saveSettings();
   renderFcZones();
   renderDay();
   renderStats();
+  if (settings.ghRepo && settings.ghToken) pullLogsFromGitHub();
+});
+
+document.getElementById("btnSyncNow").addEventListener("click", () => {
+  settings.ghRepo = document.getElementById("inpGhRepo").value.trim();
+  settings.ghToken = document.getElementById("inpGhToken").value.trim();
+  saveSettings();
+  pushLogsToGitHub();
 });
 
 // ───── PLAN COMPLETO 14 SEMANAS ─────
@@ -448,6 +531,7 @@ function setLog(w, d, data) {
   if (!logs[w]) logs[w] = Array(7).fill(null).map(() => ({}));
   logs[w][d] = data;
   localStorage.setItem("mondariz_logs_v2", JSON.stringify(logs));
+  scheduleGitHubPush();
 }
 
 // ───── COUNTDOWN + FASE ─────
@@ -513,7 +597,8 @@ function renderWeekNav() {
     const hasData = (logs[w] || []).some(l => l && l.done);
     btn.textContent = WEEKS[w]?.label || `Sem ${w}`;
     btn.className = (w === activeWeek ? "active " : "") + (hasData ? "has-data" : "");
-    btn.addEventListener("click", () => { activeWeek = w; activeDay = 0; localStorage.setItem("mondariz_activeWeek", w); refresh(); });
+    btn.addEventListener("click", () => { activeWeek = w; activeDay = 0; localStorage.setItem("mondariz_activeWeek", w); refresh();
+pullLogsFromGitHub(); });
     nav.appendChild(btn);
   }
 }
@@ -730,6 +815,7 @@ function renderHistory() {
       activeDay = 0;
       localStorage.setItem("mondariz_activeWeek", activeWeek);
       refresh();
+pullLogsFromGitHub();
     });
   });
 }
@@ -893,6 +979,7 @@ function refresh() {
 }
 
 refresh();
+pullLogsFromGitHub();
 </script>
 </body>
 </html>
