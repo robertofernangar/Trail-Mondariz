@@ -477,7 +477,10 @@ const SEED_LOGS = {
     { done: true, rpe: "", notes: "Sesión de fuerza completada.", actualKm: "", actualElev: "" },
     { done: true, rpe: "5", notes: "FC media 130 ppm (135 en subidas, 125-128 en bajadas). Muy buenas sensaciones en Z2.", actualKm: "13", actualElev: "133" },
     { done: false, rpe: "", notes: "", actualKm: "", actualElev: "" },
-    { done: true, rpe: "7", notes: "1h11'. 8x2' en subida (~28m+ c/u). FC media 141 lpm, máx 166 lpm. Muy buena recuperación.", actualKm: "11.02", actualElev: "395" }
+    { done: true, rpe: "7", notes: "1h11'. 8x2' en subida (~28m+ c/u). FC media 141 lpm, máx 166 lpm. Muy buena recuperación.", actualKm: "11.02", actualElev: "395" },
+    { done: false, rpe: "", notes: "", actualKm: "", actualElev: "" },
+    { done: true, rpe: "4", notes: "1h42'. Fácil, pulso siempre por debajo de 139 ppm.", actualKm: "14.45", actualElev: "604" },
+    { done: true, rpe: "5", notes: "2h26'. FC media 133 ppm, siempre por debajo de 139 ppm. Muy buenas sensaciones.", actualKm: "18.3", actualElev: "1213" }
   ]
 };
 
@@ -599,6 +602,15 @@ function renderWeekNav() {
 }
 
 // ───── DAY TABS ─────
+const PLAN_START_DATE = new Date(2026, 10, 30); // Lunes 30-11-2026
+function getDayDateStr(w, d) {
+  const dt = new Date(PLAN_START_DATE);
+  dt.setDate(dt.getDate() + (w - 1) * 7 + d);
+  const dd = String(dt.getDate()).padStart(2, "0");
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  return `${dd}-${mm}`;
+}
+
 function renderDayTabs() {
   const nav = document.getElementById("dayTabs");
   nav.innerHTML = "";
@@ -607,7 +619,7 @@ function renderDayTabs() {
     const l = getLog(activeWeek, i);
     const btn = document.createElement("button");
     btn.className = "day-tab" + (i === activeDay ? " active" : "") + (l.done ? " done" : "");
-    btn.innerHTML = `<span class="tab-icon">${ICONS[d.type] || "📋"}</span><span class="tab-label">${d.day}</span><span class="done-mark">${l.done ? "✅" : ""}</span>`;
+    btn.innerHTML = `<span class="tab-icon">${ICONS[d.type] || "📋"}</span><span class="tab-label">${d.day}</span><span style="font-size:0.64rem;opacity:0.8;">${getDayDateStr(activeWeek, i)}</span><span class="done-mark">${l.done ? "✅" : ""}</span>`;
     btn.addEventListener("click", () => { activeDay = i; renderDayTabs(); renderDay(); renderChart(); });
     nav.appendChild(btn);
   });
