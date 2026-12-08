@@ -494,8 +494,12 @@ for (let w = 7; w <= 14; w++) {
 const TOTAL_WEEKS = 14;
 const RACE_DATE = new Date(2027, 2, 6); // 6 de marzo 2027
 
-let activeWeek = parseInt(localStorage.getItem("mondariz_activeWeek") || "1");
-let activeDay = 0;
+const PLAN_START_DATE = new Date(2026, 10, 30); // Lunes 30-11-2026
+const _now = new Date();
+const _today = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate());
+const _diffDays = Math.floor((_today - PLAN_START_DATE) / (1000 * 60 * 60 * 24));
+let activeWeek = _diffDays >= 0 ? Math.min(Math.max(Math.floor(_diffDays / 7) + 1, 1), TOTAL_WEEKS) : 1;
+let activeDay = _diffDays >= 0 ? (_diffDays % 7) : 0;
 const SEED_LOGS = {
   1: [
     { done: true, rpe: "", notes: "Sesión de fuerza completada.", actualKm: "", actualElev: "" },
@@ -508,7 +512,7 @@ const SEED_LOGS = {
   ],
   2: [
     { done: true, rpe: "", notes: "Fuerza + excéntrico cuádriceps completada.", actualKm: "", actualElev: "" },
-    { done: true, rpe: "", notes: "1h53'. FC media 129 ppm, sin pasar de 139 ppm.", actualKm: "17", actualElev: "660" }
+    { done: true, rpe: "5", notes: "1h53'. FC media 129 ppm, sin pasar de 139 ppm. Algo de agujetas de la fuerza del lunes.", actualKm: "17", actualElev: "660" }
   ]
 };
 
@@ -630,7 +634,6 @@ function renderWeekNav() {
 }
 
 // ───── DAY TABS ─────
-const PLAN_START_DATE = new Date(2026, 10, 30); // Lunes 30-11-2026
 function getDayDateStr(w, d) {
   const dt = new Date(PLAN_START_DATE);
   dt.setDate(dt.getDate() + (w - 1) * 7 + d);
