@@ -441,21 +441,45 @@ const WEEKS = {
     ]
   },
   4: {
-    label: "Sem 4 — Descarga",
+    label: "Sem 4 — Vacaciones Carga",
     days: [
-      mkDay("Lun","Lunes","descanso","Descanso completo",0,0,"• Semana de descarga. Prioriza el sueño y la alimentación."),
-      mkDay("Mar","Martes","rodaje","Rodaje suave Z1-Z2",10,100,"• 50' muy suave. RPE 4/10 máximo."),
-      mkDay("Mié","Miércoles","fuerza","Fuerza suave (mantenimiento)",0,0,"• 2 series de cada ejercicio (no al fallo). Movimiento suave."),
-      mkDay("Jue","Jueves","rodaje","Rodaje Z2 corto",10,150,"• 55'. Terreno sencillo."),
+      mkDay("Lun","Lunes","fuerza","Fuerza + Excéntrico cuádriceps",0,0,"• Fuerza completa de pierna (búlgara, step-down, peso muerto a una pierna, gemelos) + core. Aprovecha para dormir bien."),
+      mkDay("Mar","Martes","montaña","Montaña Z2 (Vacaciones)",16,600,"• Aprovechando las vacaciones, salida de montaña en Z2 sin prisas (~2h15)."),
+      mkDay("Mié","Miércoles","descanso","Descanso activo / Movilidad",0,0,"• 25' movilidad + foam roller + caminata suave."),
+      mkDay("Jue","Jueves","montaña","Tempo en subida Z3-Z4",14,550,"• Calentamiento 20'. Bloque: 4 x 6' en subida al 8-10% (Z3-Z4). Rec. bajando suave. Vuelta a la calma 15'."),
+      mkDay("Vie","Viernes","descanso","Descanso total",0,0,"• Descanso completo antes del fin de semana."),
+      mkDay("Sáb","Sábado","montaña","Montaña Z2 — Técnica de bajada",18,700,"• Z2 en subidas, técnica ágil en bajadas."),
+      mkDay("Dom","Domingo","montaña","Tirada larga montaña + Nutrición",25,900,"• Tirada larga en Z2 practicando 60g HC/hora + sales. Simula ritmo de carrera."),
+    ]
+  },
+  5: {
+    label: "Sem 5 — Vacaciones Esp",
+    days: [
+      mkDay("Lun","Lunes","fuerza","Fuerza mantenimiento",0,0,"• 2-3 series controladas sin llegar al fallo + core."),
+      mkDay("Mar","Martes","rodaje","Rodaje Z2 aeróbico",14,200,"• 1h15 en Z2. Sensación de soltura."),
+      mkDay("Mié","Miércoles","descanso","Descanso activo",0,0,"• Movilidad y estiramientos 20'."),
+      mkDay("Jue","Jueves","montaña","Series cortas en subida",12,450,"• 20' calentar + 8 x 90\" fuerte en subida (Z4) rec. bajando + 15' suave."),
       mkDay("Vie","Viernes","descanso","Descanso total",0,0,"• Descanso completo."),
-      mkDay("Sáb","Sábado","montaña","Montaña suave Z1-Z2",12,400,"• Sin presión. Disfruta del paisaje. RPE 4-5."),
-      mkDay("Dom","Domingo","montaña","Rodaje montaña moderado",14,500,"• Z2 relajado. No fuerces tiempos ni desnivel."),
+      mkDay("Sáb","Sábado","montaña","Montaña Z2 moderado",16,650,"• Z2 cómodo, sin acumular fatiga excesiva."),
+      mkDay("Dom","Domingo","montaña","Tirada media-larga Z2",22,900,"• Z2 constante. Practica bastones y nutrición."),
+    ]
+  },
+  6: {
+    label: "Sem 6 — Desc + Test 26k",
+    days: [
+      mkDay("Lun","Lunes","descanso","Descanso / Movilidad",0,0,"• Semana de descarga pre-test. Prioriza descanso."),
+      mkDay("Mar","Martes","rodaje","Rodaje suave Z1-Z2",10,100,"• 50' muy suave para soltar piernas."),
+      mkDay("Mié","Miércoles","fuerza","Fuerza ligera (activación)",0,0,"• 2 series suaves + propiocepción de tobillo."),
+      mkDay("Jue","Jueves","rodaje","Rodaje corto + 4 progresivos",8,100,"• 40' Z2 + 4 aceleraciones de 15\" para activar."),
+      mkDay("Vie","Viernes","descanso","Descanso total",0,0,"• Hidratación y carga ligera de carbohidratos."),
+      mkDay("Sáb","Sábado","descanso","Descanso / Paseo suave",0,0,"• Prepara material, dorsal, geles y sales."),
+      mkDay("Dom","Domingo","montaña","🏁 CARRERA TEST 26 km +1.400 m",26,1400,"• Objetivo: Test real de ritmo, bastones y nutrición (60g HC/hora + sales).\n• Sal controlado en Z2-Z3 la primera mitad y aprieta en la segunda si vas bien."),
     ]
   },
 };
 
-// Semanas 5-14: placeholder hasta que el entrenador las defina
-for (let w = 5; w <= 14; w++) {
+// Semanas 7-14: placeholder hasta que el entrenador las defina
+for (let w = 7; w <= 14; w++) {
   const phase = w <= 9 ? "Específico" : w <= 12 ? "Pico" : "Tapering";
   const labels = {5:"Esp",6:"Esp",7:"Esp",8:"Desc",9:"Esp",10:"Pico",11:"Pico",12:"Pico",13:"Tape",14:"Tape"};
   WEEKS[w] = {
@@ -481,6 +505,10 @@ const SEED_LOGS = {
     { done: false, rpe: "", notes: "", actualKm: "", actualElev: "" },
     { done: true, rpe: "4", notes: "1h42'. Fácil, pulso siempre por debajo de 139 ppm.", actualKm: "14.45", actualElev: "604" },
     { done: true, rpe: "5", notes: "2h26'. FC media 133 ppm, siempre por debajo de 139 ppm. Muy buenas sensaciones.", actualKm: "18.3", actualElev: "1213" }
+  ],
+  2: [
+    { done: true, rpe: "", notes: "Fuerza + excéntrico cuádriceps completada.", actualKm: "", actualElev: "" },
+    { done: true, rpe: "", notes: "1h53'. FC media 129 ppm, sin pasar de 139 ppm.", actualKm: "17", actualElev: "660" }
   ]
 };
 
