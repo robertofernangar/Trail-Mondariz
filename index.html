@@ -321,16 +321,15 @@ function scheduleGitHubPush() {
 }
 
 const FC_ZONES = [
-  { name:"Z1 Recup.", pctMin:55, pctMax:65, color:"#64748b" },
-  { name:"Z2 Aerób.", pctMin:65, pctMax:76, color:"#10b981" },
-  { name:"Z3 Tempo",  pctMin:76, pctMax:85, color:"#3b82f6" },
-  { name:"Z4 Umbral", pctMin:85, pctMax:92, color:"#f59e0b" },
-  { name:"Z5 VO2",    pctMin:92, pctMax:100, color:"#ef4444" },
+  { name:"Z1 Recup.", min:105, max:130, pctMin:55, pctMax:65, color:"#64748b" },
+  { name:"Z2 Aerób.", min:130, max:148, pctMin:65, pctMax:76, color:"#10b981" },
+  { name:"Z3 Tempo",  min:148, max:156, pctMin:76, pctMax:85, color:"#3b82f6" },
+  { name:"Z4 Umbral", min:156, max:166, pctMin:85, pctMax:92, color:"#f59e0b" },
+  { name:"Z5 VO2",    min:166, max:185, pctMin:92, pctMax:100, color:"#ef4444" },
 ];
 
 function getFcRange(zone) {
-  const fcMax = settings.fcMax || 185;
-  return { min: Math.round(fcMax * zone.pctMin/100), max: Math.round(fcMax * zone.pctMax/100) };
+  return { min: zone.min, max: zone.max };
 }
 
 function renderFcZones() {
